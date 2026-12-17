@@ -1,8 +1,8 @@
 FROM php:8.3-apache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip libonig-dev libzip-dev \
-    && docker-php-ext-install -j2 pdo_mysql mbstring zip opcache \
+    && apt-get install -y --no-install-recommends git unzip libonig-dev libzip-dev libpq-dev \
+      && docker-php-ext-install -j2 pdo_mysql pdo_pgsql mbstring zip opcache \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 
@@ -20,7 +20,7 @@ RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/fra
 ENV APP_NAME=PeerLink \
     APP_ENV=production \
     APP_DEBUG=false \
-    DB_CONNECTION=mysql \
+    DB_CONNECTION=pgsql \
     SESSION_DRIVER=database \
     SESSION_SECURE_COOKIE=true \
     CACHE_STORE=database \
