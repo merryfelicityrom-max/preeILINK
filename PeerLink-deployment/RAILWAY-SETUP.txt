@@ -1,0 +1,132 @@
+PEERLINK — RAILWAY DEPLOYMENT
+===========================
+
+This is the complete Laravel project from your uploaded ZIP, with deployment
+configuration added. Your local Windows project is not changed.
+
+IMPORTANT:
+- This is a fresh online database. Existing users, bookings and actual student
+  records from XAMPP are NOT imported. Do not upload your .env or database dump.
+- Use fictional/test data until your school has approved production use.
+- Railway requires a signed-in account. Hosting both the app and MySQL can
+  incur charges; review your plan/usage before creating the services.
+- Do not run migrate:fresh or db:seed on the online database.
+- The browser-based voice reminders remain in the student/tutor views. They
+  require the page open and browser sound permission/user interaction; they
+  do not send a background phone notification when the browser is closed.
+
+STEP 1 — EXTRACT
+----------------
+Extract PeerLink_Railway_Ready.zip to a new folder. Open the extracted
+PeerLink-deployment folder in VS Code. You should see artisan, composer.json,
+Dockerfile, app, database, public, resources, routes.
+
+STEP 2 — INSTALL RAILWAY CLI
+---------------------------
+If Node.js/npm is installed, run these commands ONE at a time in the VS Code
+PowerShell terminal:
+
+    npm install -g @railway/cli
+    railway --version
+    railway login
+
+Use your browser to complete sign-in. Never send anyone your password or token.
+If npm is not installed, install Node.js LTS from https://nodejs.org first.
+Official alternative CLI installers: https://docs.railway.com/cli
+
+STEP 3 — CREATE APP AND DATABASE
+--------------------------------
+Run these commands in the extracted project folder:
+
+    railway init --name PeerLink
+    railway add --database mysql
+    railway add --service PeerLink
+    railway open
+
+Complete any prompts. Do not create another project if a previous project was
+already created and linked. In that case use railway link and add only the
+missing services. Your Railway project should contain MySQL and PeerLink.
+Wait for MySQL to finish starting. Do NOT add a public domain to the database.
+
+STEP 4 — CONFIGURE THE PEERLINK SERVICE
+--------------------------------------
+Click PeerLink (NOT MySQL) on the Railway project canvas, then Variables.
+
+Generate a private application key in your VS Code terminal:
+
+    php -r "echo 'base64:'.base64_encode(random_bytes(32)),PHP_EOL;"
+
+Copy the full printed value (including base64:) into APP_KEY in Railway.
+Do not share it. Keep the same key for future deployments.
+
+Open RAILWAY-VARIABLES.txt in VS Code. Replace the sample email and password
+values with your own role accounts and strong unique passwords, and replace
+the APP_KEY placeholder with the generated key. Do not save secrets to code
+or commit them to GitHub. Copy the edited values into PeerLink > Variables
+> Raw Editor and save/apply. Use the exact name of your MySQL service in the
+reference expressions (default is MySQL). If Raw Editor is unavailable,
+create each variable using New Variable.
+
+Use a different email and a unique password (12-72 characters) per staff role.
+No demo password such as tutor123 is created on the public website.
+The tutor is automatically linked to a Mathematics tutoring profile. Students
+register on the website. The initial account command never resets passwords
+or promotes an existing student account.
+
+STEP 5 — DEPLOY
+---------------
+Return to the VS Code terminal, in this extracted project directory:
+
+    railway up --service PeerLink
+
+Wait for the Docker build and deployment. The startup script checks the MySQL
+connection, applies migrations, then creates the initial staff/tutor accounts.
+Do not run php artisan serve; Apache serves this deployment.
+
+In the Railway dashboard, open PeerLink > Settings > Networking > Public
+Networking > Generate Domain. Use port 8080 if the dashboard requests a target
+port. Open the HTTPS URL that Railway gives you. Optional: set APP_URL in
+PeerLink Variables to that HTTPS URL to support URL generation outside
+HTTP requests. Apply pending changes/redeploy if Railway asks.
+
+STEP 6 — TEST
+-------------
+1. Open the public URL on your phone (Wi-Fi or mobile data).
+2. Register a fictional student and log in.
+3. Use Find Tutors to find the linked tutor and request a future session.
+4. Log out; sign in as the tutor and accept the booking.
+5. Log in as the student and verify the confirmed booking.
+6. Test administrator and registrar sign-in and access separately.
+7. Confirm that each role sees only its own permitted pages.
+8. Test today's written reminder and voice reminder with a confirmed session
+   today; voice playback depends on browser support and interaction.
+9. After the first successful deployment and staff login, DELETE all six
+   PEERLINK_*_EMAIL and PEERLINK_*_PASSWORD bootstrap variables from the app
+   service, leaving APP_KEY and database/other settings intact. Apply changes.
+   This does not remove the accounts; their hashed passwords are in MySQL.
+
+The app will continue working without your computer running while Railway's
+app and database services remain active and within their plan/usage limits.
+
+TROUBLESHOOTING
+---------------
+- npm not recognized: install Node.js LTS or use the official Railway CLI
+  installation instructions.
+- Could not open input file artisan: open the extracted PeerLink-deployment
+  folder; it must contain artisan and Dockerfile.
+- Cannot connect to MySQL: confirm the MySQL service is running and that the
+  app's DB_* values are Railway reference variables, not localhost.
+- Application key missing: set APP_KEY from Step 4, then redeploy.
+- Wrong account role: check which exact email was used to provision the role.
+- Build/deploy failure: open PeerLink service's deployment logs and share the
+  error message with secrets and private student data removed.
+
+Official references:
+https://docs.railway.com/cli
+https://docs.railway.com/cli/add
+https://docs.railway.com/cli/up
+https://docs.railway.com/databases/mysql
+https://docs.railway.com/networking/domains/working-with-domains
+
+This package was statically inspected; a live Railway build and PHP/MySQL
+integration test were not possible in the preparation environment.
