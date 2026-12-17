@@ -1,0 +1,9 @@
+@if($rows->isEmpty())<div class="empty">No tutoring sessions yet.</div>@else
+<div class="tablewrap"><table><thead><tr>@if($mode==='admin')<th>Student</th>@endif<th>Tutor / Subject</th><th>Schedule (PHT)</th><th>Type</th><th>Status</th>@if($mode!=='summary')<th>Action</th>@endif</tr></thead><tbody>
+@foreach($rows as $booking)<tr>@if($mode==='admin')<td>{{ $booking->student_name }}</td>@endif<td><strong>{{ $booking->tutor_name }}</strong><br><span class="muted">{{ $booking->specialty }}</span>@if($booking->learning_concerns)<details><summary class="small">Learning concerns</summary>{{ $booking->learning_concerns }}</details>@endif</td><td class="nowrap">{{ \Carbon\Carbon::parse($booking->session_date)->format('M j, Y') }}<br>{{ \Carbon\Carbon::parse($booking->session_time)->format('g:i A') }}</td><td>{{ $booking->session_type }}</td><td><span class="tag {{ strtolower($booking->status) }}">{{ $booking->status }}</span></td>
+@if($mode==='student')<td>@if(in_array($booking->status,['Pending','Confirmed'],true))<form method="POST" action="{{ route('sessions.cancel',['id'=>$booking->id]) }}" onsubmit="return confirm('Cancel this session?')">@csrf @method('PATCH')<button class="btn danger tiny">Cancel</button></form>@else — @endif</td>
+@elseif($mode==='admin')<td>@php
+$actions = match($booking->status) {'Pending'=>['Confirmed','Cancelled'],'Confirmed'=>['Completed','Cancelled'],default=>[]};
+@endphp
+@foreach($actions as $action)<form class="inline" method="POST" action="{{ route('admin.bookings.update',['id'=>$booking->id]) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="{{ $action }}"><button class="btn tiny {{ $action==='Cancelled' ? 'danger' : '' }}">{{ ['Confirmed'=>'Confirm','Completed'=>'Complete','Cancelled'=>'Cancel'][$action] }}</button></form>@endforeach @if(!$actions) — @endif</td>@endif
+</tr>@endforeach</tbody></table></div>@endif
